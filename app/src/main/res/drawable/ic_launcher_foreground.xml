@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prednji sloj ikone: slova "TM" i narančasta crta, unutar sigurne zone 66dp -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- T -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,37h21v6.5h-7v26.5h-7v-26.5h-7z" />
+    <!-- M -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,37h7l5,13l5,-13h7v33h-6.5v-20l-4,10.5h-3l-4,-10.5v20h-6.5z" />
+    <!-- Naglasna crta -->
+    <path
+        android:fillColor="#FFFFA726"
+        android:pathData="M30,74h48v3.5h-48z" />
+</vector>
