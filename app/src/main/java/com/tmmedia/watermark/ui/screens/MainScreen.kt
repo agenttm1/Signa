@@ -1,6 +1,11 @@
 package com.tmmedia.watermark.ui.screens
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.core.content.ContextCompat
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -71,6 +76,30 @@ private const val MAX_PICK = 100
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(viewModel: MainViewModel) {
+
+    // Android 8–9 (API 26–28): za spremanje u Pictures/TM Media treba WRITE_EXTERNAL_STORAGE.
+    // Na novijim verzijama MediaStore ne traži nikakvu dozvolu.
+    val startContext = LocalContext.current
+    val storagePermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            viewModel.startProcessing()
+        } else {
+            Toast.makeText(startContext, "Bez dozvole za pohranu fotke se ne mogu spremiti.", Toast.LENGTH_LONG).show()
+        }
+    }
+    val startWithPermission: () -> Unit = {
+        val needsPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+            ContextCompat.checkSelfPermission(
+                startContext, Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            ) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            viewModel.startProcessing()
+        }
+    }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val isRunning = state.processing is ProcessingState.Running
@@ -129,7 +158,7 @@ fun MainScreen(viewModel: MainViewModel) {
                     ProcessingBar(
                         processing = state.processing,
                         photoCount = state.photos.size,
-                        onStart = viewModel::startProcessing,
+                        onStart = startWithPermission,
                         onCancel = viewModel::cancelProcessing,
                         modifier = Modifier.navigationBarsPadding(),
                     )

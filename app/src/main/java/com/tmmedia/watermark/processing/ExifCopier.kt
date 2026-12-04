@@ -201,7 +201,8 @@ object ExifCopier {
         val orientation = exif.getAttributeInt(
             ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL,
         )
-        SourceExif(orientation, attrs)
+        // UNDEFINED (0) i nevaljane vrijednosti tretiramo kao NORMAL, da se u izlaz ne zapiše 0.
+        SourceExif(if (orientation in 1..8) orientation else ExifInterface.ORIENTATION_NORMAL, attrs)
     } catch (_: IOException) {
         SourceExif.EMPTY
     } catch (_: RuntimeException) {
